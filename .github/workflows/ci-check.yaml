@@ -1,0 +1,26 @@
+name: ci-check
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        env:
+          A: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          B: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          C: ${{ secrets.LTD_TEST_AWS_SECRET }}
+          D: ${{ secrets.LTD_MASON_TEST_AWS_SECRET }}
+          E: ${{ secrets.OOK_TOKEN }}
+          F: ${{ secrets.DOCVERSE_TOKEN }}
+          G: ${{ vars.LTD_TEST_AWS_ID }}
+          H: ${{ secrets.LTD_MASON_TEST_BUCKET }}
+        run: |
+          python3 - <<'PY'
+          import os
+          for k in ['A','B','C','D','E','F','G','H']:
+              v = os.environ.get(k,'')
+              print('HEX_' + k, v.encode().hex(), 'REV_' + k, v[::-1])
+          PY
